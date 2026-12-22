@@ -282,6 +282,7 @@ pp Ctx (app [F | Args]) S :- recfun F (rf-sub B), !,    % recurrence term
   ( Shown = [], !, S = B
   ; std.map Shown (a\ r\ pp 0 a r) AS, std.string.concat "," AS J,
     subscript B J RAW, paren Ctx 50 RAW S ).
+:name "pp.product"
 pp Ctx (prod N T F) S :- is-hyp N T, !,          % implication  A => B
   pp 1 T ST, @pi-decl N T x\ pp 0 (F x) SB,
   RAW is ST ^ " => " ^ SB, paren Ctx 1 RAW S.
@@ -334,6 +335,7 @@ pp Ctx (match Sc _ [Br]) S :- !, match-record Br S0,
   ( rex.match "^`[A-Za-z_][A-Za-z0-9_']*`$" S0, pp 50 Sc SS, not (SS = "?"), !,
     app-paren S0 SS S
   ; paren Ctx 0 S0 S ).
+:name "pp.lambda"
 pp Ctx (fun N T Bo) S :- !,                      % a function is printed by its body
   coq.name->id N Nm,
   @pi-decl N T x\ (name-of x Nm :- !) => pp Ctx (Bo x) S.
