@@ -118,7 +118,7 @@ style "set-real"       "RR".               % reals (\is real)
 style "bound-ord"      "< {}".             % ordinal range
 style "qual-herm"      "op(\"Herm\")({}, {})".    % Hermitian matrices
 style "qual-unitary"   "op(\"Unitary\")({}, {})". % unitary matrices
-style "qual-trig"      "op(\"ВТ\")({}, {})".      % upper triangular matrices
+style "qual-trig"      "op(\"UT\")({}, {})".      % upper triangular matrices
 style "qual-gl"        "op(\"GL\")({}, {})".      % invertible matrices
 style "psd"            "succ.eq 0".        % positive semidefiniteness
 style "pd"             "succ 0".           % positive definiteness
@@ -137,7 +137,13 @@ style "frob-sq"        "norm({})_\"F\"^2".      % squared Frobenius norm
 style "iterate"        "{}^(compose {})({})".  % {f} {n} {x}
 style "limit"          "lim_({} -> oo) {}".    % {index} {body}
 style "cse-names"      "Sigma Theta Xi Psi".   % labels for repeats
-style "cse-where"      "\"где\"".               % caption word for repeats
+style "cse-where"      "".                 % optional caption before definitions
+style "cse-def"        "{} := {}".
+style "case-if"        "{} & quad {}".
+style "case-else"      "{} & quad not ({})".
+style "case-at"        "{} & quad {} = {}".  % value, index, index expression
+style "continuous"     "op(\"Cont\")({})".
+style "continuous-at"  "op(\"Cont\")({}, {})".  % function, point
 
 % maximum length of a markup line: longer statements are broken line by line
 % with alignment. Overridden by a clause with the attribute
@@ -305,7 +311,9 @@ pp Ctx (match Sc _ [B1, B2]) S :- !,             % branching with two cases
   match-cond Sc Cond,
   strip-lam B1 BB1, pp 0 BB1 S1,
   strip-lam B2 BB2, pp 0 BB2 S2,
-  RAW is "cases(" ^ S1 ^ " \"если\" " ^ Cond ^ ", " ^ S2 ^ " \"иначе\")",
+  style-fmt "case-if" [S1, Cond] Then,
+  style-fmt "case-else" [S2, Cond] Else,
+  RAW is "cases(" ^ Then ^ ", " ^ Else ^ ")",
   paren Ctx 50 RAW S.
 pp _ (fix N RI Ty Recf) S :- !, fix-recurrence (fix N RI Ty Recf) S.
 
@@ -532,9 +540,10 @@ fix-args (match Sc _ [B0, BS]) S :- !,
   pp 0 Sc RecV, pp 0 B0 S0,
   ( BS = fun Np Tp Fp, coq.name->id Np P, q P QP,
     @pi-decl Np Tp p\ (name-of p P :- !) => pp 0 (Fp p) SS,
-    Step is SS ^ " \"при\" " ^ RecV ^ " = " ^ QP ^ " + 1"
+    Next is QP ^ " + 1", style-fmt "case-at" [SS, RecV, Next] Step
   ; pp 0 BS SS, Step is SS ),
-  S is "cases(" ^ S0 ^ " \"при\" " ^ RecV ^ " = 0, " ^ Step ^ ")".
+  style-fmt "case-at" [S0, RecV, "0"] Base,
+  S is "cases(" ^ Base ^ ", " ^ Step ^ ")".
 fix-args Other S :- pp 0 Other S.
 
 % the branch condition: a choice operator is unfolded to its statement by the
@@ -618,8 +627,8 @@ type-domain T S :- is-nat-type T, !,
 
 % common subterm extraction
 % A long repeated subterm receives a label from style "cse-names", and its
-% definition is moved into a caption after the statement, a line carrying the
-% word from style "cse-where". A candidate is an application free of locally
+% definition is moved into a caption after the statement, optionally prefixed
+% by style "cse-where". A candidate is an application free of locally
 % bound variables, no shorter than cse-min-len markup characters, occurring at
 % least twice. The labels are installed by hypothetical pp clauses, so both
 % printing and line breaking already see the shortened text.
@@ -793,10 +802,11 @@ pred cse-render i:list cse, i:list string, i:list term, i:term, i:string,
 cse-render [] ObjL HypL Concl Legend Out :-
   render-lines ObjL HypL Concl Legend Out.
 cse-render [cse T Nm | Cs] ObjL HypL Concl LegAcc Out :-
-  pp 11 T Def, style-fmt "cse-where" [] GDE,
-  ( LegAcc = "", !,
-    Leg2 is " \\ &" ^ GDE ^ " " ^ Nm ^ " = " ^ Def
-  ; Leg2 is LegAcc ^ ", \\ &" ^ Nm ^ " = " ^ Def ),
+  pp 11 T Def, style-fmt "cse-def" [Nm, Def] Entry,
+  ( LegAcc = "", !, style-fmt "cse-where" [] Caption,
+    ( Caption = "", !, Prefix = "" ; Prefix is Caption ^ " " ),
+    Leg2 is " \\ &" ^ Prefix ^ Entry
+  ; Leg2 is LegAcc ^ ", \\ &" ^ Entry ),
   (pp _ T Nm :- !) => cse-render Cs ObjL HypL Concl Leg2 Out.
 
 

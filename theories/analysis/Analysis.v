@@ -67,12 +67,12 @@ pp-app Ctx GR Args S :- gsuf "lim_sup.cvgn" GR, std.last Args U, !,
 :before "pp-app.fallback"
 pp-app Ctx GR [_, _, X, F] S :- gsuf "continuous_at" GR, !,
   pp 41 F SF, pp 0 X SX,
-  RAW is SF ^ " \"непр. в\" " ^ SX, paren Ctx 10 RAW S.
+  style-fmt "continuous-at" [SF, SX] RAW, paren Ctx 10 RAW S.
 
 % continuity as a named predicate
 :before "pp-app.fallback"
 pp-app _ GR Args S :- gsuf "continuous" GR, std.last Args F, !,
-  pp 50 F SF, S is "op(\"непр.\")(" ^ SF ^ ")".
+  pp 50 F SF, style-fmt "continuous" [SF] S.
 
 
 % qualifiers

@@ -4,6 +4,6 @@
  (name Typst.Core)
  (package rocq2typst)
  (flags :standard -w -all)
- (modules Core)
+ (modules Core Russian)
  (plugins rocq-elpi.elpi)
  (theories elpi_elpi elpi))

@@ -424,7 +424,7 @@ pp-app _ GR Args S :- gsuf "bigop.bigop.body" GR, !,
   std.last Args BodyFun, big-summand BodyFun IdxS V,
   S is "sum_(" ^ IdxS ^ ") (" ^ V ^ ")".
 
-% upper triangular matrix  is_trig_mx T  ->  T in "ВТ"
+% upper triangular matrix  is_trig_mx T  ->  T in "UT"
 :before "pp-app.fallback"
 pp-app Ctx GR Args S :- gsuf "is_trig_mx" GR, std.last Args T, !,
   pp 11 T ST, trig-qual Args QT,
