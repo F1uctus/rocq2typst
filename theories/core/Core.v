@@ -224,6 +224,10 @@ unwrap-istrue T T.
 % A hypothesis: either a statement of sort Prop or an anonymous binder of a
 % non-computational type. The CoqEAL refinement relation, for example, lives
 % in Type rather than in Prop.
+% A non-dependent Type-valued witness may be a premise, e.g. a
+% derivation in a deeply embedded calculus. A dictionary can identify
+% these types structurally. A dependent binder must retain its name.
+pred evidence-type i:term.
 pred is-hyp i:name, i:term.
 is-hyp _ T :- is-prop T.
 is-hyp N T :- coq.name->id N "_", not (is-nat-type T), not (T = sort _),
@@ -839,6 +843,8 @@ go (prod N T F) Objs Items Out :- is-field-type T, !,
 go (prod N T F) Objs Items Out :- is-nat-type T, !,
   coq.name->id N Nm,
   @pi-decl N T x\ (name-of x Nm :- !) => go (F x) Objs Items Out.
+go (prod _ T (_\ B)) Objs Hyps Out :- evidence-type T, !,
+  go B Objs [T | Hyps] Out.
 go (prod N T F) Objs Hyps Out :- is-hyp N T, !,
   @pi-decl N T x\ go (F x) Objs [T | Hyps] Out.
 go (prod N T F) Objs Hyps Out :- !,              % object binder
