@@ -1223,7 +1223,7 @@ pred json-escape i:string, o:string.
 json-escape S O :- rex.replace "\\\\" "\\\\\\\\" S O1,
   rex.replace "\"" "\\\"" O1 O.
 
-% the list of statements to print: module, kind, which is either "def" or
+% the list of statements to print: module, kind, which is "def", "strict" or
 % "lemma", and name. Clauses are added by the consumer, and the order of the
 % clauses fixes the order in the JSON
 pred target o:string, o:string, o:string.
@@ -1235,6 +1235,17 @@ first-gref [_ | T] GR :- first-gref T GR.
 % The gref is looked up by the qualified name module.name first, because local
 % abbreviations introduced by Local Notation shadow unqualified constant names.
 pred render-one i:string, i:string, i:string, o:string. % -> "key": "value"
+% Strict targets require an exact qualified name. Never use a homonym or
+% silently insert a question mark in place of a missing statement.
+render-one Mod "strict" Name S :- !,
+  Key is Mod ^ "." ^ Name,
+  std.assert! (coq.locate Key GR) ("rocq2typst: missing " ^ Key),
+  std.assert! (coq.gref->string GR Key) ("rocq2typst: ambiguous " ^ Key),
+  std.assert! (render-gref "lemma" GR V0) ("rocq2typst: failed to render " ^ Key),
+  format-idents V0 V,
+  std.assert! (not (substr V "?")) ("rocq2typst: incomplete rendering " ^ Key),
+  json-escape V VE, json-escape Key KE,
+  S is "  \"" ^ KE ^ "\": \"" ^ VE ^ "\"".
 render-one Mod Kind Name S :-
   ( rex.split "/" Mod Segs, std.last Segs M1, LocName is M1 ^ "." ^ Name,
     coq.locate-all LocName L, first-gref L GR, render-gref Kind GR V0, !
