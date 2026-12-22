@@ -284,7 +284,7 @@ pp Ctx (app [F | Args]) S :- recfun F (rf-sub B), !,    % recurrence term
     subscript B J RAW, paren Ctx 50 RAW S ).
 :name "pp.product"
 pp Ctx (prod N T F) S :- is-hyp N T, !,          % implication  A => B
-  pp 1 T ST, @pi-decl N T x\ pp 0 (F x) SB,
+  pp 2 T ST, @pi-decl N T x\ pp 0 (F x) SB,
   RAW is ST ^ " => " ^ SB, paren Ctx 1 RAW S.
 pp Ctx (prod N T F) S :- !,                      % chain of universal quantifiers
   pp-forall Ctx (prod N T F) [] S.
@@ -872,7 +872,7 @@ build-guards [_ | Os] Items Bs Rest :- build-guards Os Items Bs Rest.
 pred build-antes i:list item, i:string, o:string.
 build-antes [] Concl Concl :- !.
 build-antes [ante H | T] Concl S :- !, build-antes T Concl S0,
-  pp 1 H HS, S is HS ^ " => " ^ S0.
+  pp 2 H HS, S is HS ^ " => " ^ S0.
 build-antes [constr _ _ Full | T] Concl S :- build-antes T Concl S0,
   S is Full ^ " => " ^ S0.
 
@@ -908,7 +908,7 @@ render-lines ObjL HypL Concl Legend Out :-
 pred items-lines i:int, i:list item, i:string, o:string.
 items-lines _ [] Concl Concl :- !.
 items-lines D [ante H | T] Concl S :- !, items-lines D T Concl S0,
-  pp 0 H HS, nl D NL, S is HS ^ " =>" ^ NL ^ S0.
+  pp 2 H HS, nl D NL, S is HS ^ " =>" ^ NL ^ S0.
 items-lines D [constr _ _ Full | T] Concl S :- items-lines D T Concl S0,
   nl D NL, S is Full ^ " =>" ^ NL ^ S0.
 
